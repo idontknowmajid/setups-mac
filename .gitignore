@@ -1,0 +1,7 @@
+.DS_Store
+build/
+snapshots/
+archive/
+setup*.json
+!example/setup.json
+last-run.txt
