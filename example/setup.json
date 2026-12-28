@@ -1,0 +1,138 @@
+{
+ "savedAt": "2026-01-05T09:00:00.000Z",
+ "desktops": {
+  "Studio Display": 5
+ },
+ "profiles": {
+  "Work": "Default",
+  "Personal": "Profile 1"
+ },
+ "windows": [
+  {
+   "name": "Desktop 1: Inbox",
+   "monitor": "Studio Display",
+   "desktop": 1,
+   "profile": "Work",
+   "dx": 0,
+   "dy": 0,
+   "width": 1280,
+   "height": 1440,
+   "activeTab": 1,
+   "tabs": [
+    "https://mail.google.com/",
+    "https://calendar.google.com/"
+   ]
+  },
+  {
+   "name": "Desktop 1: Team chat",
+   "monitor": "Studio Display",
+   "desktop": 1,
+   "profile": "Work",
+   "dx": 1280,
+   "dy": 0,
+   "width": 1280,
+   "height": 1440,
+   "activeTab": 1,
+   "tabs": [
+    "https://app.slack.com/"
+   ]
+  },
+  {
+   "name": "Desktop 2: Roadmap",
+   "monitor": "Studio Display",
+   "desktop": 2,
+   "profile": "Work",
+   "dx": 0,
+   "dy": 0,
+   "width": 1500,
+   "height": 1440,
+   "activeTab": 1,
+   "tabs": [
+    "https://docs.google.com/document/",
+    "https://www.atlassian.com/",
+    "https://docs.google.com/spreadsheets/"
+   ]
+  },
+  {
+   "name": "Desktop 2: Research",
+   "monitor": "Studio Display",
+   "desktop": 2,
+   "profile": "Work",
+   "dx": 1500,
+   "dy": 0,
+   "width": 1060,
+   "height": 1440,
+   "activeTab": 1,
+   "tabs": [
+    "https://chatgpt.com/",
+    "https://translate.google.com/"
+   ]
+  },
+  {
+   "name": "Desktop 3: Payments",
+   "monitor": "Studio Display",
+   "desktop": 3,
+   "profile": "Work",
+   "dx": 0,
+   "dy": 0,
+   "width": 1279,
+   "height": 1440,
+   "activeTab": 1,
+   "tabs": [
+    "https://dashboard.stripe.com/",
+    "https://docs.stripe.com/"
+   ]
+  },
+  {
+   "name": "Desktop 4: Network",
+   "monitor": "Studio Display",
+   "desktop": 4,
+   "profile": "Personal",
+   "dx": 0,
+   "dy": 0,
+   "width": 1280,
+   "height": 1440,
+   "activeTab": 1,
+   "tabs": [
+    "https://www.linkedin.com/"
+   ]
+  },
+  {
+   "name": "Desktop 4: Music",
+   "monitor": "Studio Display",
+   "desktop": 4,
+   "profile": "Personal",
+   "dx": 1280,
+   "dy": 0,
+   "width": 1280,
+   "height": 1440,
+   "activeTab": 1,
+   "tabs": [
+    "https://music.youtube.com/",
+    "https://www.youtube.com/"
+   ]
+  }
+ ],
+ "apps": [
+  {
+   "app": "Claude",
+   "monitor": "Studio Display",
+   "desktop": 5,
+   "dx": 0,
+   "dy": 0,
+   "width": 2560,
+   "height": 1440
+  },
+  {
+   "app": "Claude",
+   "name": "Support bot",
+   "chat": "local_example",
+   "monitor": "Studio Display",
+   "desktop": 3,
+   "dx": 1279,
+   "dy": 0,
+   "width": 661,
+   "height": 1440
+  }
+ ]
+}
