@@ -1,6 +1,6 @@
 # Setups
 
-A small Mac app that puts a whole workspace back with one click: every Chrome window, its tabs and profile, on the right desktop and in the right place, plus the Claude app.
+A small Mac app that puts all your Chrome windows back with one click: each window with its tabs and profile, on the right monitor, on the right desktop and in the right place.
 
 **Try the demo: [setups-mac.pages.dev](https://setups-mac.pages.dev)**
 
@@ -8,14 +8,15 @@ A small Mac app that puts a whole workspace back with one click: every Chrome wi
 
 ## Why
 
-A work day with several desktops, several Chrome profiles and a dozen windows takes a while to rebuild after a restart. Chrome's tab groups and session restore do not remember which Mission Control desktop a window belongs to. Setups does.
+A work day with more than one monitor, several desktops, several Chrome profiles and a dozen windows takes a while to rebuild after a restart. Chrome's tab groups and session restore do not remember which Mission Control desktop a window belongs to. Setups does.
 
 ## What it does
 
-- **Open**: reuses windows that are already open, opens the missing ones, moves each to its saved desktop and position, then walks through every desktop to confirm.
+- **Open**: reuses windows that are already open, opens the missing ones, moves each to its saved monitor, desktop and position, then walks through every desktop to confirm.
+- **Multiple monitors**: every window goes back to the monitor it was on, for example an external display and the MacBook's own screen.
 - **Look first**: before closing anything that is not part of the setup, it lists it and asks. Apps are asked to quit normally and are never forced.
 - **Close everything**: saves a snapshot with the differences from your setup first, then closes. If the snapshot cannot be saved, nothing is closed. A snapshot can become the new setup later.
-- **Desktops**: adds the desktops a setup needs and removes the ones that end up empty.
+- **Multiple desktops**: spreads windows over the Mission Control desktops of your main monitor, adds the desktops a setup needs and removes the ones that end up empty.
 - **Monitor unplugged**: offers to open the same layout, scaled down, on the MacBook's own desktops.
 - **Hard to overwrite by accident**: replacing a setup takes a review and a second confirmation.
 - **Copy link**: every saved tab has a button that copies its exact address.
@@ -49,7 +50,7 @@ zsh build.sh install
 
 Then edit `~/Library/Application Support/Work Setup/setup.json`, which starts as a copy of the [sample](example/setup.json):
 
-1. Replace `Studio Display` everywhere with your monitor's name, as shown in System Settings > Displays.
+1. Replace `Studio Display` everywhere with your main monitor's name, as shown in System Settings > Displays. `Built-in Retina Display` is the MacBook's own screen.
 2. In `profiles`, put each Chrome profile name next to its folder. `chrome://version` shows the folder at the end of "Profile Path".
 3. Arrange your windows, open Setups and use Update to record them.
 
@@ -67,7 +68,8 @@ This runs the logic checks on the sample data. `--dry-run` on `restore.js` shows
 
 ## Limits
 
-- Built for one person's workspace: Google Chrome and Claude are the only apps it restores.
+- Built for one person's workspace. It works with Google Chrome, not with other browsers.
+- Desktops are saved for one main monitor. Windows on other monitors return to their place there, on the desktop that is showing. Used so far with a MacBook and one external monitor.
 - It relies on private macOS calls, so a macOS update can break it.
 - Names and colours of tab groups are not restored.
 
