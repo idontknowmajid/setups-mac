@@ -294,6 +294,10 @@ final class Model: ObservableObject {
     var u = t.trimmingCharacters(in: .whitespacesAndNewlines); if !u.contains("://") { u = "https://" + u }
     guard let i = editing, let x = URL(string: u), ["http", "https", "file"].contains(x.scheme?.lowercased() ?? ""), x.scheme == "file" || (x.host ?? "").contains(".") || x.host == "localhost" else { NSSound.beep(); return }
     edit { $0.edit(i) { $0.tabs = $0.urls + [x.absoluteString] } }; link = "" }
+  @Published var copied: String? // shows a tick for a moment
+  var board = NSPasteboard.general
+  func copy(_ u: String) { let b = board; b.clearContents(); b.setString(u, forType: .string); copied = u
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in if self?.copied == u { self?.copied = nil } } }
   func loadOpenTabs() { DispatchQueue.global().async {
     let p = Process(), pipe = Pipe(); p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
     p.arguments = ["-l", "JavaScript", "-e", "JSON.stringify([].concat(...Application('Google Chrome').windows().map(w=>{const u=w.tabs.url();return w.tabs.title().map((t,i)=>[t,u[i]])})))"]; p.standardOutput = pipe
@@ -327,22 +331,23 @@ struct Badge: View { // coloured app tile
       .frame(width: size, height: size).shadow(color: .black.opacity(0.2), radius: 1.5, y: 1)
   }
 }
-// Control Center glass: Apple's clear glass with a little white in it, so that dark text stays readable over other windows
+// Glass is only for the sidebar of the main window. Everything that floats over other windows is solid, so that it is always readable
 let haze = 0.3
-struct OnGlass: EnvironmentKey { static let defaultValue = false }
-extension EnvironmentValues { var onGlass: Bool { get { self[OnGlass.self] } set { self[OnGlass.self] = newValue } } }
+struct OnPopup: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues { var onPopup: Bool { get { self[OnPopup.self] } set { self[OnPopup.self] = newValue } } }
 extension View {
-  func tile(_ r: CGFloat, tint: Color? = nil, press: Bool = false) -> some View { let g = Glass.clear.tint(tint ?? .white.opacity(haze)); return glassEffect(press ? g.interactive() : g, in: .rect(cornerRadius: r, style: .continuous)) }
-  func floating(_ r: CGFloat) -> some View { environment(\.onGlass, true).tile(r).padding(glassPad) }
+  func tile(_ r: CGFloat) -> some View { glassEffect(Glass.clear.tint(.white.opacity(haze)), in: .rect(cornerRadius: r, style: .continuous)) }
+  func solid(_ r: CGFloat, _ c: Color = .white) -> some View { background(RoundedRectangle(cornerRadius: r, style: .continuous).fill(c).shadow(color: .black.opacity(0.28), radius: 8, y: 3)).overlay(RoundedRectangle(cornerRadius: r, style: .continuous).strokeBorder(.black.opacity(0.1), lineWidth: 1).allowsHitTesting(false)) } // popups: nothing shows through
+  func floating(_ r: CGFloat) -> some View { environment(\.onPopup, true).solid(r).padding(glassPad) }
 }
-let glassPad: CGFloat = 16 // room around floating glass for its shadow
+let glassPad: CGFloat = 16 // room around popups for their shadow
 struct Pill: ButtonStyle { var on = false, h: CGFloat = 34
   func makeBody(configuration c: Configuration) -> some View { Inner(c: c, on: on, h: h) }
-  struct Inner: View { let c: Configuration, on: Bool, h: CGFloat; @Environment(\.isEnabled) var ok; @Environment(\.onGlass) var glass
+  struct Inner: View { let c: Configuration, on: Bool, h: CGFloat; @Environment(\.isEnabled) var ok; @Environment(\.onPopup) var glass
     var body: some View { c.label.font(.system(size: 14, weight: on ? .semibold : .medium)).lineLimit(1).fixedSize().padding(.horizontal, 16).frame(height: h).foregroundStyle(on ? .white : ink)
       .modifier(PillBack(on: on, glass: glass)).overlay(Capsule().fill(.black.opacity(c.isPressed ? 0.12 : 0))).opacity(ok ? 1 : 0.4).contentShape(Capsule()) } }
-  struct PillBack: ViewModifier { let on: Bool, glass: Bool // no glass on glass, as Apple advises: buttons on a card are plain fills
-    func body(content: Content) -> some View { if glass { content.background(Capsule().fill(on ? blue : .white.opacity(0.55))) } else { content.background(Capsule().fill(on ? blue : .clear)).glassEffect(on ? .clear.interactive() : .regular.interactive(), in: .capsule) } } }
+  struct PillBack: ViewModifier { let on: Bool, glass: Bool // buttons on a popup are plain fills
+    func body(content: Content) -> some View { if glass { content.background(Capsule().fill(on ? blue : .black.opacity(0.07))) } else { content.background(Capsule().fill(on ? blue : .clear)).glassEffect(on ? .clear.interactive() : .regular.interactive(), in: .capsule) } } }
 }
 struct Round: ButtonStyle { func makeBody(configuration c: Configuration) -> some View { c.label.modifier(RoundLook()).opacity(c.isPressed ? 0.7 : 1) } }
 struct RoundLook: ViewModifier { func body(content: Content) -> some View { content.font(.system(size: 14, weight: .medium)).foregroundStyle(ink).frame(width: 36, height: 36).glassEffect(.regular.interactive(), in: .circle).contentShape(Circle()) } }
@@ -352,9 +357,8 @@ struct Switch: View { @Binding var on: Bool; let label: String
 func t(_ s: String, _ size: CGFloat, _ w: Font.Weight = .regular, _ c: Color = ink) -> Text { Text(s).font(.system(size: size, weight: w)).foregroundStyle(c) }
 struct Hair: View { var body: some View { Rectangle().fill(Color.black.opacity(0.07)).frame(height: 1) } }
 struct Card<Row: View>: View { // grey rounded list with thin lines
-  @Environment(\.onGlass) var glass
   let n: Int; @ViewBuilder let row: (Int) -> Row
-  var body: some View { VStack(spacing: 0) { ForEach(0..<n, id: \.self) { i in if i > 0 { Hair() }; row(i).padding(.horizontal, 14).padding(.vertical, 10) } }.background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(glass ? .white.opacity(0.5) : soft)) }
+  var body: some View { VStack(spacing: 0) { ForEach(0..<n, id: \.self) { i in if i > 0 { Hair() }; row(i).padding(.horizontal, 14).padding(.vertical, 10) } }.background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(soft)) }
 }
 struct Hug<Content: View>: View { // as tall as its content, scrolls beyond the limit
   let rows: Int, each: CGFloat, limit: CGFloat; @ViewBuilder let content: Content
@@ -507,6 +511,7 @@ struct TabEditor: View { @ObservedObject var m: Model; let i: Int, w: Win, s: Se
         .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .global).onChanged { g in if d.i == nil { d.i = k; d.at = k }; let to = max(0, min(w.urls.count - 1, d.i! + Int((g.translation.height / 43).rounded()))); if to != d.at { let from = d.at; m.edit { $0.edit(i) { $0.move(from, to) } }; d.at = to } }.onEnded { _ in d.i = nil })
       Badge(l, 20); t(l.name, 14, .medium).lineLimit(1).frame(width: 150, alignment: .leading); t(short, 13, .regular, gray).lineLimit(1).truncationMode(.middle).help(u); Spacer(minLength: 4)
       if k == w.front { t("In front", 13, .medium, blue).fixedSize() } else { Button("Put in front") { m.edit { $0.edit(i) { $0.activeTab = k + 1 } } }.buttonStyle(.plain).font(.system(size: 13)).foregroundStyle(Color(0x8A8A92)).fixedSize() }
+      Button { m.copy(u) } label: { Image(systemName: m.copied == u ? "checkmark" : "link").font(.system(size: 12, weight: .semibold)).foregroundStyle(m.copied == u ? Color(0x0F5A28) : blue).frame(width: 22, height: 22).contentShape(Rectangle()) }.buttonStyle(.plain).help("Copy link").accessibilityLabel("Copy link to \(l.name)")
       Button { m.edit { $0.edit(i) { $0.drop(k) } } } label: { Image(systemName: "xmark").font(.system(size: 12, weight: .medium)).foregroundStyle(gray).frame(width: 18, height: 22).contentShape(Rectangle()) }.buttonStyle(.plain).disabled(w.urls.count == 1).opacity(w.urls.count == 1 ? 0.3 : 1).accessibilityLabel("Remove \(l.name)")
     } }
   var add: some View { HStack(spacing: 12) { Image(systemName: "plus").font(.system(size: 13, weight: .semibold)).foregroundStyle(blue).frame(width: 20); TextField("", text: $m.link, prompt: Text("Paste a link or drag a tab here").foregroundStyle(gray)).textFieldStyle(.plain).font(.system(size: 14)).foregroundStyle(ink).onSubmit { m.addLink(m.link) } }.frame(height: 22) }
@@ -517,26 +522,26 @@ struct TabEditor: View { @ObservedObject var m: Model; let i: Int, w: Win, s: Se
 }
 
 // MARK: 5 Menu bar panel
-struct MenuPanel: View { @ObservedObject var m: Model; let window: () -> Void, hide: () -> Void; @StateObject var h = Drag() // separate glass tiles, like Control Center
+struct MenuPanel: View { @ObservedObject var m: Model; let window: () -> Void, hide: () -> Void; @StateObject var h = Drag() // separate tiles, like Control Center
   var body: some View {
-    GlassEffectContainer(spacing: 4) { VStack(spacing: 10) {
+    VStack(spacing: 10) {
       ForEach(Array(m.setups.prefix(9).enumerated()), id: \.offset) { i, s in let on = (h.i ?? 0) == i
         Button { hide(); m.check(i) } label: { HStack(spacing: 12) {
           Circle().fill(on ? .white : blue).frame(width: 38, height: 38).overlay(Image(systemName: s.setup.icon ?? "briefcase").font(.system(size: 17, weight: .medium)).foregroundStyle(on ? blue : .white))
           VStack(alignment: .leading, spacing: 0) { t(s.name, 15, .semibold, on ? .white : ink).lineLimit(1); t(s.setup.count, 13, .regular, on ? .white : gray) }; Spacer(); t("⌃⌥\(i + 1)", 13, .medium, on ? .white : gray)
-        }.padding(.horizontal, 14).padding(.vertical, 12).contentShape(Rectangle()).tile(24, tint: on ? blue.opacity(0.85) : nil, press: true) }.buttonStyle(.plain).onHover { if $0 { h.i = i } }.accessibilityLabel("Open \(s.name)")
+        }.padding(.horizontal, 14).padding(.vertical, 12).contentShape(Rectangle()).solid(24, on ? blue : .white) }.buttonStyle(.plain).onHover { if $0 { h.i = i } }.accessibilityLabel("Open \(s.name)")
       }
-      if m.setups.isEmpty { t("No setup yet", 14).frame(maxWidth: .infinity).padding(16).tile(24) }
+      if m.setups.isEmpty { t("No setup yet", 14).frame(maxWidth: .infinity).padding(16).solid(24) }
       if let f = m.setups.first { HStack(spacing: 10) {
         Button { m.weekdays.toggle() } label: { square("clock", "Weekdays at 9:00", m.weekdays ? "Opens \(f.name)" : "Off", on: m.weekdays) }.buttonStyle(.plain).accessibilityLabel("Open \(f.name) on weekdays at 9:00").accessibilityValue(m.weekdays ? "On" : "Off").help("Works while Setups is running. It still asks before closing anything.")
         Button { hide(); m.closeAll() } label: { square("moon", "Close everything", "Saves a snapshot first", on: false) }.buttonStyle(.plain)
       } }
-      Button { hide(); window() } label: { HStack(spacing: 10) { Image(systemName: "macwindow").font(.system(size: 15, weight: .medium)); t("Show all setups", 14, .medium); Spacer() }.foregroundStyle(ink).padding(.horizontal, 16).frame(height: 44).contentShape(Rectangle()).tile(22, press: true) }.buttonStyle(.plain)
-    } }.padding(glassPad).frame(width: 340 + 2 * glassPad)
+      Button { hide(); window() } label: { HStack(spacing: 10) { Image(systemName: "macwindow").font(.system(size: 15, weight: .medium)); t("Show all setups", 14, .medium); Spacer() }.foregroundStyle(ink).padding(.horizontal, 16).frame(height: 44).contentShape(Rectangle()).solid(22) }.buttonStyle(.plain)
+    }.padding(glassPad).frame(width: 340 + 2 * glassPad)
   }
   func square(_ i: String, _ a: String, _ b: String, on: Bool) -> some View { VStack(alignment: .leading, spacing: 10) {
-    Circle().fill(on ? blue : .white.opacity(0.6)).frame(width: 34, height: 34).overlay(Image(systemName: i).font(.system(size: 15, weight: .medium)).foregroundStyle(on ? .white : ink))
-    VStack(alignment: .leading, spacing: 1) { t(a, 14, .semibold).lineLimit(1); t(b, 12, .regular, gray).lineLimit(1) } }.frame(maxWidth: .infinity, alignment: .leading).padding(14).contentShape(Rectangle()).tile(24, press: true) }
+    Circle().fill(on ? blue : .black.opacity(0.07)).frame(width: 34, height: 34).overlay(Image(systemName: i).font(.system(size: 15, weight: .medium)).foregroundStyle(on ? .white : ink))
+    VStack(alignment: .leading, spacing: 1) { t(a, 14, .semibold).lineLimit(1); t(b, 12, .regular, gray).lineLimit(1) } }.frame(maxWidth: .infinity, alignment: .leading).padding(14).contentShape(Rectangle()).solid(24) }
 }
 
 // MARK: 2 Save, 6 Progress, 8 Wrap up, and the questions in between
@@ -616,7 +621,7 @@ final class Panel: NSPanel {
   override var canBecomeKey: Bool { true }
   init(_ v: NSView, level: NSWindow.Level, radius: CGFloat, clicks: Bool = true) {
     super.init(contentRect: NSRect(x: 0, y: 0, width: 100, height: 100), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-    isOpaque = false; backgroundColor = .clear; hasShadow = false; // the glass brings its own shadow and edge
+    isOpaque = false; backgroundColor = .clear; hasShadow = false // popups draw their own shadow and edge
     self.level = level; hidesOnDeactivate = false; isReleasedWhenClosed = false; ignoresMouseEvents = !clicks
     collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]; appearance = NSAppearance(named: .aqua)
     let box = NSView(); box.wantsLayer = true; box.layer?.masksToBounds = false
@@ -739,6 +744,7 @@ func selfTest() { // pure logic, in a throwaway copy of the data
   m.changes = [Change(i: 0, kind: "new", url: "https://n.example"), Change(i: 0, kind: "gone", url: s.windows[0].urls[0]), Change(i: 1, kind: "changed", url: "https://c.example", was: s.windows[1].urls[0]), Change(i: 2, kind: "moved", dx: 5, dy: 6, width: 7, height: 8)]
   m.ticks = [0, 1, 2]; let r = m.applied(s); ok("wrap up keeps only ticked changes", r.windows[0].urls == Array(s.windows[0].urls.dropFirst()) + ["https://n.example"] && r.windows[1].urls[0] == "https://c.example" && r.windows[2] == s.windows[2])
   m.editing = 0; m.addLink("--load-extension=/tmp/x"); m.addLink("javascript://x.y/"); ok("unsafe links are refused", m.draft == nil); m.addLink("example.com/a"); ok("plain links get https", m.draft?.windows[0].urls.last == "https://example.com/a"); m.draft = nil
+  let pb = NSPasteboard.withUniqueName(); m.board = pb; m.copy(s.windows[0].urls[0]); ok("copy link gives the exact saved address", pb.string(forType: .string) == s.windows[0].urls[0] && m.draft == nil); m.copied = nil
   m.phase = .review; m.updating = true; m.fresh = s; m.ticks = Set(s.all.indices); m.replace(); m.keep(); ok("no replace without the second confirmation", try! Data(contentsOf: m.saved[0].file) == raw && m.phase == .review)
   m.ticks = [0]; ok("unticked windows are left out", m.chosen?.windows.count == 1 && m.chosen?.apps?.isEmpty == true)
   m.phase = .idle; var sn = s; sn.title = "28 Dec, 18:02"; sn.base = "setup.json"; sn.changed = [Note(kind: "new", title: "x")]; m.saved.append(Saved(file: dir.appendingPathComponent("snapshots/none.json"), setup: sn)); m.pick = m.saved.count - 1
@@ -749,6 +755,7 @@ func selfTest() { // pure logic, in a throwaway copy of the data
   placeLights(win); if let o = arg("--frame"), let v = win.contentView?.superview, let r = v.bitmapImageRepForCachingDisplay(in: v.bounds) { v.cacheDisplay(in: v.bounds, to: r); try? r.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: o)) }
   if let b = win.standardWindowButton(.closeButton) { let p = b.convert(NSPoint(x: 7, y: 7), to: nil), h = win.contentView!.superview!.hitTest(p); ok("the red button can be clicked", h === b || h?.isDescendant(of: b) == true) }
   func click(_ x: CGFloat, _ y: CGFloat) { let p = NSPoint(x: x, y: win.frame.height - y); for (k, ty) in [NSEvent.EventType.leftMouseDown, .leftMouseUp].enumerated() { win.sendEvent(NSEvent.mouseEvent(with: ty, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime + Double(k) * 0.05, windowNumber: win.windowNumber, context: nil, eventNumber: k, clickCount: 1, pressure: 1)!); RunLoop.main.run(until: Date().addingTimeInterval(0.15)) } }
+  let e = s.windows.firstIndex { $0.urls.count > 1 } ?? 0; m.editing = e; pb.clearContents(); RunLoop.main.run(until: Date().addingTimeInterval(0.4)); click(979, 264); ok("clicking the copy button copies that tab", pb.string(forType: .string) == s.windows[e].urls[0] && m.draft == nil); pb.releaseGlobally(); m.board = .general; m.editing = nil; RunLoop.main.run(until: Date().addingTimeInterval(0.3))
   let before = m.searching; for y in stride(from: 22.0, through: 46, by: 8) { m.searching = before; click(919, y); print("    click on Search at y \(y):", m.searching != before ? "works" : "no effect", String(describing: win.contentView!.superview!.hitTest(NSPoint(x: 919, y: win.frame.height - y)).map { type(of: $0) })) }
 }
 func ownWindows(_ w: [NSWindow], _ file: String) { // a picture of this app's own windows only, which needs no screen recording access
@@ -767,7 +774,7 @@ func glassTest(_ out: String) { // real glass only draws on screen: shows the pa
     m.phase = .opening; let a = put(NSHostingView(rootView: MenuPanel(m: m, window: {}, hide: {})), 1040, 130), n = put(NSHostingView(rootView: Banner(a: "Work is ready", b: "12 windows and 18 tabs open")), 1040, 30), c = put(NSHostingView(rootView: CardView(m: m)), 20, 30)
     let m2 = Model(); m2.phase = .ready(4, ["Notes", "Preview"]); let d = put(NSHostingView(rootView: CardView(m: m2)), 490, 30)
     RunLoop.main.run(until: Date().addingTimeInterval(1.2)); ownWindows([b, c, d, n, a], "\(out)/glass-\(k).png"); [a, n, c, d].forEach { $0.orderOut(nil) }; b.orderOut(nil) }
-  m.phase = .idle; let w = makeWindow(NSHostingView(rootView: MainView(m: m)), NSSize(width: 1060, height: 640), resizable: true); w.center(); w.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true); placeLights(w); RunLoop.main.run(until: Date().addingTimeInterval(1)); placeLights(w); ownWindows([w], "\(out)/glass-main.png"); w.orderOut(nil)
+  m.phase = .idle; let w = makeWindow(NSHostingView(rootView: MainView(m: m)), NSSize(width: 1060, height: 640), resizable: true); w.center(); w.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true); placeLights(w); RunLoop.main.run(until: Date().addingTimeInterval(1)); placeLights(w); ownWindows([w], "\(out)/glass-main.png"); m.editing = s.windows.firstIndex { $0.urls.count > 1 } ?? 0; m.copied = s.windows[m.editing!].urls[0]; RunLoop.main.run(until: Date().addingTimeInterval(0.6)); placeLights(w); ownWindows([w], "\(out)/glass-tabs.png"); w.orderOut(nil)
 }
 struct IconView: View { var body: some View { Badge(824).padding(100) } }
 @main struct Main { static func main() {
