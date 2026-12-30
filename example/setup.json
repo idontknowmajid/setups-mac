@@ -1,7 +1,7 @@
 {
  "savedAt": "2026-01-05T09:00:00.000Z",
  "desktops": {
-  "Studio Display": 5
+  "Studio Display": 4
  },
  "profiles": {
   "Work": "Default",
@@ -75,7 +75,7 @@
    "profile": "Work",
    "dx": 0,
    "dy": 0,
-   "width": 1279,
+   "width": 2560,
    "height": 1440,
    "activeTab": 1,
    "tabs": [
@@ -111,28 +111,21 @@
     "https://music.youtube.com/",
     "https://www.youtube.com/"
    ]
-  }
- ],
- "apps": [
-  {
-   "app": "Claude",
-   "monitor": "Studio Display",
-   "desktop": 5,
-   "dx": 0,
-   "dy": 0,
-   "width": 2560,
-   "height": 1440
   },
   {
-   "app": "Claude",
-   "name": "Support bot",
-   "chat": "local_example",
-   "monitor": "Studio Display",
-   "desktop": 3,
-   "dx": 1279,
-   "dy": 0,
-   "width": 661,
-   "height": 1440
+   "name": "Built-in: Chat",
+   "monitor": "Built-in Retina Display",
+   "desktop": null,
+   "profile": "Personal",
+   "dx": 0,
+   "dy": 33,
+   "width": 1470,
+   "height": 860,
+   "activeTab": 1,
+   "tabs": [
+    "https://web.whatsapp.com/",
+    "https://calendar.google.com/"
+   ]
   }
  ]
 }
