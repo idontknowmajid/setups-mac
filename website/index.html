@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setups for Mac: your whole workspace back in one click</title>
+<meta name="description" content="A free Mac app that reopens your Chrome windows, tabs and profiles on the right desktop and in the right place, plus the Claude app.">
+<link rel="canonical" href="https://setups-mac.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Setups for Mac: your whole workspace back in one click">
+<meta property="og:description" content="A free Mac app that reopens your Chrome windows, tabs and profiles on the right desktop and in the right place, plus the Claude app.">
+<meta property="og:url" content="https://setups-mac.pages.dev/">
+<meta property="og:image" content="https://setups-mac.pages.dev/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><span class="name">Setups</span><a href="https://github.com/idontknowmajid/setups-mac">GitHub</a></header>
+<main>
+  <section class="intro">
+    <h1>Restart your Mac. Get your desk back.</h1>
+    <p class="lead">Setups is a small Mac app that puts a whole workspace back with one click: every Chrome window, its tabs and profile, on the right desktop and in the right place, plus the Claude app.</p>
+  </section>
+
+  <section class="stage" id="stage" aria-label="Demo of opening a setup">
+    <div class="act"><button class="button" id="open" type="button">Open setup</button><p id="say" role="status">Eight windows, all over the place.</p></div>
+    <div class="desks" aria-hidden="true">
+      <div class="desk"><div class="screen"></div><span>Desktop 1</span></div>
+      <div class="desk"><div class="screen"></div><span>Desktop 2</span></div>
+      <div class="desk"><div class="screen"></div><span>Desktop 3</span></div>
+      <div class="desk"><div class="screen"></div><span>Desktop 4</span></div>
+      <div class="desk"><div class="screen"></div><span>Desktop 5</span></div>
+    </div>
+    <div class="floor" id="floor" aria-hidden="true"></div>
+  </section>
+  <p class="note">A simplified demo. The real app is shown below.</p>
+
+  <section>
+    <h2>Chrome forgets which desktop a window was on</h2>
+    <p>A work day with several desktops, several Chrome profiles and a dozen windows takes a while to rebuild after a restart. Chrome can bring your tabs back, but not onto the desktops you had them on. Setups remembers that part.</p>
+    <img src="app.png" width="1400" height="868" alt="The Setups window with a sample setup called Work: five desktops at the top and a list of the windows and tabs that open with it" loading="lazy">
+    <p class="note">The real app, with a sample setup.</p>
+  </section>
+
+  <section>
+    <h2>Careful with what you have open</h2>
+    <dl class="facts">
+      <div><dt>It reuses what is there</dt><dd>Windows that are already open are moved into place. Only the missing ones are opened, and every desktop is checked at the end.</dd></div>
+      <div><dt>It asks before closing</dt><dd>Anything that isn't part of the setup is listed first. Apps are asked to quit normally, never forced.</dd></div>
+      <div><dt>Close everything, safely</dt><dd>It saves a snapshot first. If the snapshot can't be saved, nothing is closed.</dd></div>
+      <div><dt>Works without the monitor</dt><dd>If your screen is unplugged, it can open the same layout, scaled down, on the MacBook.</dd></div>
+    </dl>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <p>You need macOS 26 or later, Google Chrome and Apple's Xcode Command Line Tools. You build the app on your own Mac, so some comfort with the terminal helps.</p>
+    <div class="code"><pre><code>git clone https://github.com/idontknowmajid/setups-mac
+cd setups-mac
+zsh build.sh install</code></pre><button type="button" class="copy">Copy</button></div>
+    <p>Then add your monitor and Chrome profile names to the sample setup, and arrange your windows once. The <a href="https://github.com/idontknowmajid/setups-mac#install">setup steps are on GitHub</a>.</p>
+  </section>
+
+  <section>
+    <h2>Before you rely on it</h2>
+    <ul>
+      <li>It was built for one person's workspace. Google Chrome and Claude are the only apps it restores.</li>
+      <li>macOS has no official way to ask which desktop a window is on, so Setups uses private system calls. A macOS update can break it.</li>
+      <li>Names and colours of Chrome tab groups are not restored.</li>
+      <li>Your setups and tab addresses stay on your Mac.</li>
+    </ul>
+  </section>
+
+  <section class="maker">
+    <h2>Built by Mohd Majid</h2>
+    <p>I build small, useful tools and websites like this one. If there is a routine on your computer that you repeat every day, tell me about it.</p>
+    <p class="actions"><a class="button" href="mailto:majid96964@gmail.com?subject=Project%20enquiry">Email me</a> <a href="https://github.com/idontknowmajid">See my other projects</a></p>
+    <p class="note">majid96964@gmail.com</p>
+  </section>
+</main>
+<footer>An independent project, not affiliated with Apple, Google or Anthropic.</footer>
+<script src="app.js"></script>
+</body>
+</html>
