@@ -16,6 +16,7 @@ A work day with several desktops, several Chrome profiles and a dozen windows ta
 - **Desktops**: adds the desktops a setup needs and removes the ones that end up empty.
 - **Monitor unplugged**: offers to open the same layout, scaled down, on the MacBook's own desktops.
 - **Hard to overwrite by accident**: replacing a setup takes a review and a second confirmation.
+- **Copy link**: every saved tab has a button that copies its exact address.
 - Menu bar panel, keyboard shortcuts, and an optional weekday 9:00 start.
 
 ![Progress, confirmation, notification and menu panels](docs/glass-panels.png)
@@ -24,7 +25,7 @@ A work day with several desktops, several Chrome profiles and a dozen windows ta
 
 | Part | Role |
 | --- | --- |
-| `Sources/Setups.swift` | The app: SwiftUI and AppKit in one file, with Liquid Glass panels |
+| `Sources/Setups.swift` | The app: SwiftUI and AppKit in one file, with a Liquid Glass sidebar and solid popups |
 | `scripts/restore.js` | Opens, matches, moves and verifies windows |
 | `scripts/snapshot.js` | Takes a snapshot, compares it with the setup, closes windows |
 | `scripts/save.js` | Records the current windows as a setup |
@@ -34,7 +35,7 @@ The scripts use JavaScript for Automation, so there are no dependencies. Some pa
 - **Knowing which desktop a window is on.** macOS has no public API for this. The scripts read it from private CoreGraphics calls (`CGSCopyManagedDisplaySpaces`, `CGSCopySpacesForWindows`).
 - **Matching windows.** Open windows are paired with saved ones by how many tabs they share, best match first.
 - **Adding and removing desktops.** This goes through Mission Control's accessibility actions, and each step is checked against what macOS reports.
-- **Readable glass.** `--glass <folder>` draws the real panels over bright, colourful and dark backdrops and saves pictures of the app's own windows, without Screen Recording access.
+- **Readable popups.** Popups are solid, so nothing shows through. `--glass <folder>` draws the real panels over bright, colourful and dark backdrops and saves pictures of the app's own windows, without Screen Recording access.
 
 ## Install
 
