@@ -7,7 +7,7 @@ const windows = [
   ['Payments', '#5a52d5', 2, 0, 1, .38, .05],
   ['Network', '#2a83c4', 3, 0, .5, .08, .46],
   ['Music', '#cf3d4f', 3, .5, .5, .82, .44],
-  ['Claude', '#c9703f', 4, 0, 1, .60, .22],
+  ['Calendar', '#c9703f', 4, 0, 1, .60, .22],
 ];
 const stage = document.getElementById('stage');
 const floor = document.getElementById('floor');
@@ -60,7 +60,7 @@ button.addEventListener('click', async () => {
   button.textContent = 'Start again';
   for (let i = 0; i < windows.length; i++) {
     placed = i + 1;
-    say.textContent = `Moving ${windows[i][0]} to desktop ${windows[i][2] + 1}`;
+    say.textContent = `Moving ${windows[i][0]} to ${windows[i][2] < 4 ? `desktop ${windows[i][2] + 1}` : 'the MacBook screen'}`;
     layout();
     await pause(330);
     if (mine !== run) return;

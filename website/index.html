@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Setups for Mac: your whole workspace back in one click</title>
-<meta name="description" content="A free Mac app that reopens your Chrome windows, tabs and profiles on the right desktop and in the right place, plus the Claude app.">
+<title>Setups for Mac: your Chrome windows back in one click</title>
+<meta name="description" content="A free Mac app that reopens your Chrome windows, tabs and profiles on the right monitor, on the right desktop and in the right place.">
 <link rel="canonical" href="https://setups-mac.pages.dev/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Setups for Mac: your whole workspace back in one click">
-<meta property="og:description" content="A free Mac app that reopens your Chrome windows, tabs and profiles on the right desktop and in the right place, plus the Claude app.">
+<meta property="og:title" content="Setups for Mac: your Chrome windows back in one click">
+<meta property="og:description" content="A free Mac app that reopens your Chrome windows, tabs and profiles on the right monitor, on the right desktop and in the right place.">
 <meta property="og:url" content="https://setups-mac.pages.dev/">
 <meta property="og:image" content="https://setups-mac.pages.dev/preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <main>
   <section class="intro">
     <h1>Restart your Mac. Get your desk back.</h1>
-    <p class="lead">Setups is a small Mac app that puts a whole workspace back with one click: every Chrome window, its tabs and profile, on the right desktop and in the right place, plus the Claude app.</p>
+    <p class="lead">Setups is a small Mac app that puts all your Chrome windows back with one click: each window with its tabs and profile, on the right monitor, on the right desktop and in the right place.</p>
   </section>
 
   <section class="stage" id="stage" aria-label="Demo of opening a setup">
@@ -31,26 +31,28 @@
       <div class="desk"><div class="screen"></div><span>Desktop 2</span></div>
       <div class="desk"><div class="screen"></div><span>Desktop 3</span></div>
       <div class="desk"><div class="screen"></div><span>Desktop 4</span></div>
-      <div class="desk"><div class="screen"></div><span>Desktop 5</span></div>
+      <div class="desk"><div class="screen"></div><span>MacBook screen</span></div>
     </div>
     <div class="floor" id="floor" aria-hidden="true"></div>
   </section>
-  <p class="note">A simplified demo. The real app is shown below.</p>
+  <p class="note">A simplified demo with two monitors: desktops 1 to 4 are on the external one. The real app is shown below.</p>
 
   <section>
     <h2>Chrome forgets which desktop a window was on</h2>
-    <p>A work day with several desktops, several Chrome profiles and a dozen windows takes a while to rebuild after a restart. Chrome can bring your tabs back, but not onto the desktops you had them on. Setups remembers that part.</p>
-    <img src="app.png" width="1400" height="868" alt="The Setups window with a sample setup called Work: five desktops at the top and a list of the windows and tabs that open with it" loading="lazy">
+    <p>A work day with more than one monitor, several desktops, several Chrome profiles and a dozen windows takes a while to rebuild after a restart. Chrome can bring your tabs back, but not onto the desktops you had them on. Setups remembers that part.</p>
+    <img src="app.png" width="1400" height="868" alt="The Setups window with a sample setup called Work: four desktops and the MacBook display at the top and a list of the windows and tabs that open with it" loading="lazy">
     <p class="note">The real app, with a sample setup.</p>
   </section>
 
   <section>
-    <h2>Careful with what you have open</h2>
+    <h2>Built for several monitors and desktops</h2>
     <dl class="facts">
+      <div><dt>Multiple monitors</dt><dd>Every window goes back to the monitor it was on, such as an external display or the MacBook's own screen.</dd></div>
+      <div><dt>Multiple desktops</dt><dd>Windows are spread over the desktops of your main monitor. Missing desktops are added, and empty ones are removed when you close everything.</dd></div>
       <div><dt>It reuses what is there</dt><dd>Windows that are already open are moved into place. Only the missing ones are opened, and every desktop is checked at the end.</dd></div>
       <div><dt>It asks before closing</dt><dd>Anything that isn't part of the setup is listed first. Apps are asked to quit normally, never forced.</dd></div>
       <div><dt>Close everything, safely</dt><dd>It saves a snapshot first. If the snapshot can't be saved, nothing is closed.</dd></div>
-      <div><dt>Works without the monitor</dt><dd>If your screen is unplugged, it can open the same layout, scaled down, on the MacBook.</dd></div>
+      <div><dt>Works with a monitor unplugged</dt><dd>If your main monitor isn't connected, it can open the same layout, scaled down, on the MacBook.</dd></div>
     </dl>
   </section>
 
@@ -66,7 +68,8 @@ zsh build.sh install</code></pre><button type="button" class="copy">Copy</button
   <section>
     <h2>Before you rely on it</h2>
     <ul>
-      <li>It was built for one person's workspace. Google Chrome and Claude are the only apps it restores.</li>
+      <li>It was built for one person's workspace. It works with Google Chrome, not with other browsers.</li>
+      <li>Desktops are saved for one main monitor. Windows on other monitors return to their place there. It has been used with a MacBook and one external monitor so far.</li>
       <li>macOS has no official way to ask which desktop a window is on, so Setups uses private system calls. A macOS update can break it.</li>
       <li>Names and colours of Chrome tab groups are not restored.</li>
       <li>Your setups and tab addresses stay on your Mac.</li>
@@ -80,7 +83,7 @@ zsh build.sh install</code></pre><button type="button" class="copy">Copy</button
     <p class="note">majid96964@gmail.com</p>
   </section>
 </main>
-<footer>An independent project, not affiliated with Apple, Google or Anthropic.</footer>
+<footer>An independent project, not affiliated with Apple or Google.</footer>
 <script src="app.js"></script>
 </body>
 </html>
