@@ -2,6 +2,8 @@
 
 A small Mac app that puts a whole workspace back with one click: every Chrome window, its tabs and profile, on the right desktop and in the right place, plus the Claude app.
 
+**Try the demo: [setups-mac.pages.dev](https://setups-mac.pages.dev)**
+
 ![The main window with a sample setup](docs/main-window.png)
 
 ## Why
